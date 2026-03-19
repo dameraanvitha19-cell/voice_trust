@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TrustVoice Pro</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="container">
+  <h1>🎙️ TrustVoice Pro</h1>
+  <p class="subtitle">Can you trust what you hear?</p>
+
+  <div class="card">
+    <audio id="audio" controls></audio>
+
+    <div class="buttons">
+      <button onclick="checkAnswer('real')">Real</button>
+      <button onclick="checkAnswer('ai')">AI</button>
+    </div>
+
+    <div id="analysis" class="analysis"></div>
+
+    <button id="nextBtn" onclick="nextQuestion()">Next ▶</button>
+  </div>
+
+  <div class="record-section">
+    <h3>🎤 Record Your Voice</h3>
+    <button onclick="startRecording()">Start</button>
+    <button onclick="stopRecording()">Stop</button>
+    <audio id="userAudio" controls></audio>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  color: white;
+  text-align: center;
+}
+
+.container {
+  padding: 40px;
+}
+
+h1 {
+  font-size: 40px;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  color: #94a3b8;
+  margin-bottom: 30px;
+}
+
+.card {
+  background: #1e293b;
+  padding: 25px;
+  border-radius: 20px;
+  width: 350px;
+  margin: auto;
+  box-shadow: 0 0 25px rgba(99,102,241,0.5);
+}
+
+audio {
+  width: 100%;
+  margin: 20px 0;
+}
+
+button {
+  padding: 12px 20px;
+  margin: 8px;
+  border: none;
+  border-radius: 10px;
+  background: #6366f1;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #4f46e5;
+  transform: scale(1.05);
+}
+
+.analysis {
+  margin-top: 15px;
+  padding: 15px;
+  background: #0f172a;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+#recordAnalysis {
+  margin-top: 15px;
+  padding: 15px;
+  border-radius: 10px;
+  background: #020617;
+  box-shadow: 0 0 10px rgba(99,102,241,0.3);
+}
+const questions = [
+  {
+    audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+    answer: "ai"
+  },
+  {
+    audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+    answer: "real"
+  }
+];
+
+let current = 0;
+let mediaRecorder;
+let audioChunks = [];
+
+const audioPlayer = document.getElementById("audio");
+
+function loadQuestion() {
+  audioPlayer.src = questions[current].audio;
+  document.getElementById("analysis").innerHTML = "";
+}
+
+function checkAnswer(answer) {
+  let correct = questions[current].answer;
+
+  let isAI = correct === "ai";
+
+  let analysisText = `
+    🔍 AI Likelihood: ${isAI ? 85 : 20}% <br>
+    🎚 Voice Stability: ${isAI ? "High" : "Natural Variation"} <br>
+    🎭 Emotion Pattern: ${isAI ? "Synthetic" : "Human"} <br>
+    ⚠️ Trust Level: ${isAI ? "LOW (AI Detected)" : "HIGH (Real Voice)"}
+  `;
+
+  document.getElementById("analysis").innerHTML = analysisText;
+}
+
+function nextQuestion() {
+  current = (current + 1) % questions.length;
+  loadQuestion();
+}
+
+loadQuestion();
+
+
+// 🎤 RECORDING FEATURE
+async function startRecording() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  mediaRecorder = new MediaRecorder(stream);
+  audioChunks = [];
+
+  mediaRecorder.ondataavailable = event => {
+    audioChunks.push(event.data);
+  };
+
+  mediaRecorder.onstop = () => {
+    const blob = new Blob(audioChunks);
+    const url = URL.createObjectURL(blob);
+    document.getElementById("userAudio").src = url;
+  };
+
+  mediaRecorder.start();
+}
+
+function stopRecording() {
+  mediaRecorder.stop();
+
+  mediaRecorder.onstop = () => {
+    const blob = new Blob(audioChunks);
+    const url = URL.createObjectURL(blob);
+    document.getElementById("userAudio").src = url;
+
+    // 🎯 Simulated AI Detection Logic
+    let isAI = Math.random() > 0.5;
+
+    let resultHTML = "";
+
+    if (isAI) {
+      resultHTML = `
+        <h3 style="color: #ef4444;">⚠️ AI Generated Voice Detected</h3>
+        🔍 AI Likelihood: 82% <br>
+        🎚 Voice Pattern: Highly consistent <br>
+        🎭 Emotion: Flat / Synthetic <br>
+        🚨 Recommendation: Be cautious, possible deepfake
+      `;
+    } else {
+      resultHTML = `
+        <h3 style="color: #22c55e;">✅ Human Voice Confirmed</h3>
+        🔍 AI Likelihood: 12% <br>
+        🎚 Voice Pattern: Natural variations <br>
+        🎭 Emotion: Expressive <br>
+        🔒 Safe: Likely real human speech
+      `;
+    }
+
+    document.getElementById("recordAnalysis").innerHTML = resultHTML;
+  };
+} 
+Create a repository github link 
